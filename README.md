@@ -43,7 +43,10 @@ your own `config` instead of re-exporting `defaultConfig`:
 export { middleware } from "@stri/auth/middleware";
 export const config = {
   matcher: [
-    "/((?!api/auth|m/|api/cron|_next|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Exact paths only. Never exclude by extension (`.*\\.png$`) or a bare
+    // prefix without a trailing slash (`api/auth`): both let API routes skip
+    // the gate. `_next/static/` and `_next/image` only, never all of `_next`.
+    "/((?!api/auth/|m/|api/cron$|_next/static/|_next/image|favicon\\.ico$).*)",
   ],
 };
 ```
