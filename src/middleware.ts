@@ -61,8 +61,20 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+/**
+ * Every request goes through the gate except Next's own build assets, the image
+ * optimiser and the two auth routes.
+ *
+ * Do not exclude by file extension. Until v2.1.1 this matcher skipped any path
+ * ending .png/.svg/.jpg/.jpeg/.gif/.webp/.ico, so `/api/anything/x.png` reached
+ * route handlers with no session check (live on 20 production hosts, audit
+ * 2026-12-15). It also excluded `api/auth` without a trailing slash, so
+ * `/api/authorize` or `/api/auth-anything` skipped the gate too.
+ *
+ * Public files in `public/` now need a session like everything else; an app that
+ * must serve something anonymously (a manifest, a phone-capture page) lists that
+ * exact path in its own matcher, never a pattern.
+ */
 export const defaultConfig = {
-  matcher: [
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/((?!api/auth/|_next/static/|_next/image|favicon\\.ico$).*)"],
 };
