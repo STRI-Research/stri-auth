@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultConfig } from "./middleware";
+import { defaultConfig, isAuthRoute } from "./middleware";
 
 // Next compiles each matcher source to an anchored regular expression over the
 // pathname. This mirrors that closely enough to pin down which paths the gate
@@ -33,5 +33,24 @@ describe("defaultConfig matcher", () => {
     "/favicon.ico",
   ])("leaves %s to Next", (path) => {
     expect(gated(path)).toBe(false);
+  });
+});
+
+describe("isAuthRoute", () => {
+  it.each(["/api/auth", "/api/auth/callback", "/api/auth/signout"])(
+    "lets %s run without a session",
+    (path) => {
+      expect(isAuthRoute(path)).toBe(true);
+    }
+  );
+
+  it.each([
+    "/api/authorize",
+    "/api/auth-admin/users",
+    "/api/authx",
+    "/api/jobs",
+    "/",
+  ])("requires a session for %s", (path) => {
+    expect(isAuthRoute(path)).toBe(false);
   });
 });
