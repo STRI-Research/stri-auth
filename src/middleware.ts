@@ -31,6 +31,16 @@ function isDataRequest(request: NextRequest): boolean {
 }
 
 /**
+ * The sign-in callback and sign-out routes live under `/api/auth/` and must run
+ * without a session. Match the slash-terminated prefix only:
+ * `startsWith("/api/auth")` also let `/api/authorize` or `/api/auth-admin`
+ * through without a session (audit 2026-12-16).
+ */
+export function isAuthRoute(pathname: string): boolean {
+  return pathname === "/api/auth" || pathname.startsWith("/api/auth/");
+}
+
+/**
  * STRI Suite auth gate. Re-export from the app's `src/middleware.ts`:
  *
  *   export { middleware } from "@stri/auth/middleware";
@@ -41,7 +51,7 @@ function isDataRequest(request: NextRequest): boolean {
  * `defaultConfig`.
  */
 export async function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/api/auth")) {
+  if (isAuthRoute(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
 
